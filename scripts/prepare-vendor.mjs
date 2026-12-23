@@ -1,0 +1,10 @@
+import {cp, mkdir} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {resolve} from 'node:path';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const source=resolve(root,'node_modules/pdfjs-dist'),target=resolve(root,'docs/vendor/pdfjs');
+await mkdir(target,{recursive:true});
+for(const name of ['pdf.min.mjs','pdf.worker.min.mjs'])await cp(resolve(source,'build',name),resolve(target,name));
+for(const dir of ['cmaps','standard_fonts'])await cp(resolve(source,dir),resolve(target,dir),{recursive:true});
+await cp(resolve(source,'LICENSE'),resolve(target,'LICENSE'));
+console.log('PDF.js 4.10.38 listo (procesamiento local).');

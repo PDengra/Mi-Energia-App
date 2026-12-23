@@ -1,0 +1,20 @@
+{
+  "name": "mi-energia-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "dev": "node scripts/serve.mjs",
+    "prepare:vendor": "node scripts/prepare-vendor.mjs",
+    "predev": "npm run prepare:vendor",
+    "pretest": "npm run prepare:vendor",
+    "build": "npm run prepare:vendor"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "pdfjs-dist": "4.10.38"
+  }
+}

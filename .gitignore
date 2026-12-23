@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.*
+.dev.vars*
+*client_secret*.json
+*credentials*.json
+*.sqlite*
+*.pem
+.wrangler/
+.DS_Store
+
+# Generated from the pinned pdfjs-dist dependency.
+docs/vendor/pdfjs/cmaps/
+docs/vendor/pdfjs/standard_fonts/
+docs/vendor/pdfjs/*.mjs
