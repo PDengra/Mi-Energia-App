@@ -1,6 +1,6 @@
 # ⚡ Mi Energía App
 
-**Facturas de electricidad, consumo y evolución mensual en una PWA para iPhone y escritorio.**
+**Facturas de electricidad, consumo y evolución mensual en una PWA multiplataforma para móviles (iOS y Android) y escritorio.**
 
 Un proyecto personal de automatización que transforma facturas en un panel visual de gasto (€) y consumo (kWh). Esta edición de portfolio contiene datos inventados; no está conectada a ninguna cuenta de Gmail ni incluye facturas o credenciales privadas.
 
@@ -13,7 +13,7 @@ Un proyecto personal de automatización que transforma facturas en un panel visu
 - Evolución mensual con selector de año y vista en euros o kWh.
 - Importación y lectura de PDF de texto, reconstruyendo tablas por coordenadas.
 - Identificación de duplicados, revisión manual y exportación CSV/JSON.
-- Diseño adaptable a móvil y PC, instalable como aplicación web desde Safari.
+- Diseño adaptable a móviles y PC, instalable como aplicación web en navegadores compatibles de iOS y Android.
 
 Prueba la interfaz en `docs/` con seis facturas ficticias. En **Probar PDF**, importa el documento sintético `docs/examples/factura-demo.pdf` (esperado: **66,31 €**, **240,50 kWh**). Los datos importados permanecen en el almacenamiento local del navegador. La demo pública no realiza peticiones a Gmail ni solicita autorización.
 
