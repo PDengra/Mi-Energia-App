@@ -1,6 +1,6 @@
 {
   "name": "mi-energia-app",
-  "version": "1.0.0",
+  "version": "1.14.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,8 +8,9 @@
     "dev": "node scripts/serve.mjs",
     "prepare:vendor": "node scripts/prepare-vendor.mjs",
     "predev": "npm run prepare:vendor",
-    "pretest": "npm run prepare:vendor",
-    "build": "npm run prepare:vendor"
+    "pretest": "npm run prepare:vendor && node scripts/prepare-private.mjs",
+    "build": "npm run prepare:vendor",
+    "build:private": "npm run prepare:vendor && node scripts/prepare-private.mjs"
   },
   "engines": {
     "node": ">=22.13"

@@ -1,3 +1,4 @@
+import {extractBreakdown,mergeBreakdowns,enrichBreakdown} from './insights-v11.js';
 /* Parsing without guesses: only explicitly labelled amounts, consumption and dates. */
 const normalize=s=>String(s??'').normalize('NFKC').replace(/\u00a0/g,' ').replace(/\r/g,'\n');
 export const validDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return false;const d=new Date(s+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===s};
@@ -31,10 +32,10 @@ function labelledNumbers(text,labels,unit){
  }
  return unique(values);
 }
-// Some electricity bills use three tabular layouts. Only use the charged energy
+// Eres Energía bills historically use three layouts. Only use the charged energy
 // row or explicitly identified active consumption; never take a historical mean.
-function tabularConsumption(text){
- if(!/consumo\s+energ[ií]a|importe\s+t[eé]rmino\s+energ[ií]a\s+activa|activa\s*[-–—]\s*consumo|\d+\s*€\s*\/\s*kWh/i.test(text))return null;
+function eresConsumption(text,supplier){
+ if(!/eres\s*energ[ií]a|eresenergia|daimuz\s+energ[ií]a/i.test(supplier+' '+text)&&!/n[úu]mero\s+factura\s*:\s*\d{4}\/EL\/\d+|importe\s+t[eé]rmino\s+energ[ií]a\s+activa|activa\s*[-–—]\s*consumo|\bconsumo\s+energ[ií]a\b/i.test(text))return null;
  text=text.replace(/(\d)[ \t]*([,.])[ \t]*(?=\d)/g,'$1$2').replace(/k[ \t]*w[ \t]*h/gi,'kWh');
  const n='(-?\\d+(?:[.,]\\d+)*)(?:[ \\t]*)', round=x=>Math.round(x*100)/100;
  // Exact label in the energy table, then the quantity column, regardless of
@@ -86,41 +87,48 @@ export function extractInvoice(raw,{supplier='',receivedDate='',fileName='',sour
   'total\\s+(?:a\\s+(?:pagar|cobrar)|factura|de\\s+la\\s+factura)',
   'importe\\s+(?:total(?:\\s+(?:de\\s+la\\s+)?factura)?|a\\s+(?:pagar|cobrar)|(?:de\\s+la\\s+)?factura)',
   'total\\s+importe(?:\\s+factura)?','importe\\s+facturado','total\\s+recibo',
-  'factura\\s+total','total\\s+a\\s+abonar'
+  'factura\\s+total','total\\s+a\\s+abonar','importe\\s+del\\s+recibo','total\\s+con\\s+impuestos','importe\\s+final'
  ],'(?:€|EUR|euros?)');
  const consumptions=labelledNumbers(text,[
   'consumo\\s+(?:total(?:\\s+de\\s+energ[ií]a)?|facturado|de\\s+energ[ií]a)',
   'energ[ií]a\\s+(?:consumida|total\\s+facturada|total\\s+consumida)',
   'total\\s+(?:consumo|energ[ií]a\\s+consumida)',
   '(?:tu\\s+|su\\s+)?consumo\\s+(?:en|durante|de)\\s+(?:este\\s+|el\\s+)?per[ií]odo(?:\\s+facturado)?(?:\\s+(?:ha\\s+sido|es|fue)\\s+de)?',
-  'consumo\\s+el[eé]ctrico\\s+total','energ[ií]a\\s+facturada'
+  'consumo\\s+el[eé]ctrico\\s+total','energ[ií]a\\s+facturada','consumo\\s+de\\s+electricidad','total\\s+consumido','energ[ií]a\\s+activa\\s+facturada','consumo\\s+del\\s+per[ií]odo'
  ],'kWh');
  let total=totals.length===1?totals[0]:null,kwh=consumptions.length===1&&consumptions[0]>=0?consumptions[0]:null;
- const tabular=tabularConsumption(text);if(tabular!==null)kwh=tabular;
+ const eres=eresConsumption(text,supplier+' '+sourceSender);if(eres!==null){if(consumptions.length===0||consumptions.length===1&&Math.abs(consumptions[0]-eres)<=.01)kwh=eres;else kwh=null}
  if(total===null)warnings.push(totals.length>1?'Varios importes totales distintos.':'No se localizó un importe total inequívoco.');
  if(kwh===null)warnings.push(consumptions.length>1?'Varios consumos distintos.':'No se localizó un consumo total inequívoco.');
  const dates=unique([...text.matchAll(new RegExp('(?:fecha\\s+(?:de\\s+)?(?:emisi[oó]n|factura|facturaci[oó]n)|fecha\\s+del\\s+recibo)[\\s:·-]*'+dt,'gi'))].map(m=>parseDate(m[1])));
- const periods=[...text.matchAll(new RegExp('(?:per[ií]odo\\s+(?:de\\s+)?(?:facturaci[oó]n|consumo)|per[ií]odo\\s+facturado)[\\s:·-]*(?:desde|del|de)?\\s*'+dt+'\\s*(?:al|hasta|a|–|—|-)?\\s*'+dt,'gi'))].map(m=>[parseDate(m[1]),parseDate(m[2])]).filter(([a,b])=>a&&b&&a<=b);
+ const periods=[...text.matchAll(new RegExp('(?:per[ií]odo\\s+(?:de\\s+)?(?:facturaci[oó]n|consumo|suministro|liquidaci[oó]n)|per[ií]odo\\s+facturado)[\\s:·-]*(?:desde|del|de)?\\s*'+dt+'\\s*(?:al|hasta|a|–|—|-)?\\s*'+dt,'gi'))].map(m=>[parseDate(m[1]),parseDate(m[2])]).filter(([a,b])=>a&&b&&a<=b);
+ const starts=unique([...text.matchAll(new RegExp('(?:inicio\\s+(?:del\\s+)?per[ií]odo|fecha\\s+inicio\\s+(?:del\\s+)?per[ií]odo)[\\s:·-]*'+dt,'gi'))].map(m=>parseDate(m[1])));
+ const ends=unique([...text.matchAll(new RegExp('(?:fin\\s+(?:del\\s+)?per[ií]odo|fecha\\s+fin\\s+(?:del\\s+)?per[ií]odo)[\\s:·-]*'+dt,'gi'))].map(m=>parseDate(m[1])));
+ if(starts.length===1&&ends.length===1&&starts[0]<=ends[0])periods.push([starts[0],ends[0]]);
  const period=periods.length&&periods.every(v=>v[0]===periods[0][0]&&v[1]===periods[0][1])?periods[0]:['',''];
  const date=dates.length===1?dates[0]:'';
+ if(periods.length>1&&!period[1])warnings.push('Periodos discrepantes: revisa las fechas.');
  if(!date&&!period[1])warnings.push(dates.length>1?'Varias fechas de emisión.':'Falta la fecha de factura o el periodo.');
  const refs=unique([...text.matchAll(/(?:n[úu]mero\s+(?:de\s+)?factura|factura\s+n[ºo°úu]?(?:mero)?\.?|referencia\s+factura)[ \t:·-]*([A-Z0-9][A-Z0-9./_-]{3,48})/gi)].map(m=>m[1]));
- return {id:globalThis.crypto?.randomUUID?.()||String(Date.now())+Math.random(),supplier,receivedDate,fileName,source,sourceKey,hash,invoiceNumber:refs.length===1?refs[0]:'',date,periodStart:period[0]||'',periodEnd:period[1]||'',total,kwh,status:warnings.length?'pending':'extracted',warnings};
+ return {id:globalThis.crypto?.randomUUID?.()||String(Date.now())+Math.random(),supplier,receivedDate,fileName,source,sourceKey,hash,invoiceNumber:refs.length===1?refs[0]:'',date,periodStart:period[0]||'',periodEnd:period[1]||'',total,kwh,breakdown:extractBreakdown(text,parseNumber),breakdownChecked:!!text.trim()&&total!==null,status:warnings.length?'pending':'extracted',warnings};
 }
 export function extractPdfInvoice(variants,meta={}){
  const raw=extractInvoice(variants.raw,meta),layout=extractInvoice(variants.layout,meta);const chosen={...raw};
  for(const [key,warning] of [['total','importe'],['kwh','consumo']]){
   const a=raw[key],b=layout[key];
-  if(a===null&&b!==null){chosen[key]=b;chosen.warnings=chosen.warnings.filter(w=>!w.toLowerCase().includes(warning))}
+  if(a===null&&b!==null&&!raw.warnings.some(w=>w.startsWith(key==='total'?'Varios importes':'Varios consumos'))){chosen[key]=b;chosen.warnings=chosen.warnings.filter(w=>!w.toLowerCase().includes(warning))}
   else if(a!==null&&b!==null&&Math.abs(a-b)>.01){chosen[key]=null;chosen.warnings=chosen.warnings.filter(w=>!w.toLowerCase().includes(warning));chosen.warnings.push('Lecturas discrepantes de '+warning+'.')}
  }
  if(!raw.date&&layout.date)chosen.date=layout.date;
- if(!raw.periodEnd&&layout.periodEnd){chosen.periodStart=layout.periodStart;chosen.periodEnd=layout.periodEnd}
- if(chosen.date||chosen.periodEnd)chosen.warnings=chosen.warnings.filter(w=>!w.toLowerCase().includes('fecha'));
+ if(raw.date&&layout.date&&raw.date!==layout.date){chosen.date='';chosen.warnings.push('Fechas de emisión discrepantes.')}
+ if(!raw.periodEnd&&layout.periodEnd&&!raw.warnings.some(w=>w.includes('Periodos discrepantes'))){chosen.periodStart=layout.periodStart;chosen.periodEnd=layout.periodEnd}
+ if(raw.periodEnd&&layout.periodEnd&&(raw.periodStart!==layout.periodStart||raw.periodEnd!==layout.periodEnd)){chosen.periodStart='';chosen.periodEnd='';chosen.warnings.push('Periodos discrepantes: revisa las fechas.')}
+ if(chosen.date||chosen.periodEnd)chosen.warnings=chosen.warnings.filter(w=>!w.startsWith('Falta la fecha'));
  if(!raw.invoiceNumber&&layout.invoiceNumber)chosen.invoiceNumber=layout.invoiceNumber;
+ chosen.breakdown=mergeBreakdowns(raw.breakdown,layout.breakdown);chosen.breakdownChecked=chosen.total!==null&&(raw.breakdownChecked||layout.breakdownChecked);
  chosen.status=chosen.warnings.length?'pending':'extracted';return chosen
 }
-export function isReady(r){return (r.status==='extracted'||r.status==='confirmed')&&typeof r.total==='number'&&Number.isFinite(r.total)&&typeof r.kwh==='number'&&r.kwh>=0&&validDate(r.periodEnd||r.date)}
+export function isReady(r){return (r.status==='extracted'||r.status==='confirmed')&&typeof r.total==='number'&&Number.isFinite(r.total)&&typeof r.kwh==='number'&&Number.isFinite(r.kwh)&&r.kwh>=0&&validDate(r.periodEnd||r.date)}
 export const billDate=r=>r.periodEnd||r.date||r.receivedDate||'';
 export function mergeUnique(existing,added){
  const out=existing.slice(),keys=new Set(existing.map(x=>x.sourceKey).filter(Boolean)),hashes=new Set(existing.map(x=>x.hash).filter(Boolean)),refs=new Set(existing.filter(x=>x.invoiceNumber&&x.supplier).map(x=>(x.supplier+'|'+x.invoiceNumber).toLowerCase()));
@@ -140,12 +148,12 @@ export function mergeRetry(existing,added){
   if(i<0&&x.hash)i=out.findIndex(r=>r.hash===x.hash);
   if(i>=0){
     const old=out[i];
-    if(old.status!=='pending'){duplicates++;continue}
+    if(old.status!=='pending'){const enriched=enrichBreakdown(old,x);if(enriched&&(!old.breakdownChecked||JSON.stringify(enriched.breakdown)!==JSON.stringify(old.breakdown||{}))){out[i]=enriched;updated++;continue}duplicates++;continue}
     const other=out.findIndex((r,j)=>j!==i&&isReady(r)&&((x.hash&&r.hash===x.hash)||(x.invoiceNumber&&r.invoiceNumber===x.invoiceNumber&&x.supplier&&x.supplier===r.supplier)));
     if(other>=0){out.splice(i,1);duplicates++;continue}
     // An unsuccessful retry must not erase already extracted fields.
     if(!isReady(x)){for(const k of ['total','kwh','date','periodStart','periodEnd','invoiceNumber'])if(x[k]===null||x[k]==='')x[k]=old[k]??x[k]}
-    out[i]={...x,id:old.id,sourceKey:old.sourceKey||x.sourceKey,source:old.sourceKey?old.source:x.source,supplier:old.supplier||x.supplier,receivedDate:old.receivedDate||x.receivedDate};updated++;continue
+    out[i]={...x,breakdown:mergeBreakdowns(old.breakdown,x.breakdown),breakdownChecked:x.breakdownChecked||old.breakdownChecked||false,id:old.id,sourceKey:old.sourceKey||x.sourceKey,source:old.sourceKey?old.source:x.source,supplier:old.supplier||x.supplier,receivedDate:old.receivedDate||x.receivedDate};updated++;continue
   }
   const m=mergeUnique(out,[x]);if(m.duplicates){duplicates++;continue}
   out.push(x);inserted++;

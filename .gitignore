@@ -13,3 +13,7 @@ node_modules/
 docs/vendor/pdfjs/cmaps/
 docs/vendor/pdfjs/standard_fonts/
 docs/vendor/pdfjs/*.mjs
+
+# Private deployment output and local developer cache.
+dist-private/
+.npm-cache/

@@ -1,0 +1,42 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 606 >>
+stream
+BT /F1 14 Tf 1 0 0 1 380 745 Tm (01/05/2026) Tj ET
+BT /F1 14 Tf 1 0 0 1 380 720 Tm (31/05/2026) Tj ET
+BT /F1 14 Tf 1 0 0 1 380 695 Tm (246,80 kWh) Tj ET
+BT /F1 14 Tf 1 0 0 1 380 670 Tm (73,49 EUR) Tj ET
+BT /F1 18 Tf 1 0 0 1 45 790 Tm (NUBE DEMO - FACTURA FICTICIA) Tj ET
+BT /F1 14 Tf 1 0 0 1 45 745 Tm (Inicio del periodo:) Tj ET
+BT /F1 14 Tf 1 0 0 1 45 720 Tm (Fin del periodo:) Tj ET
+BT /F1 14 Tf 1 0 0 1 45 695 Tm (EnergÌa activa facturada:) Tj ET
+BT /F1 14 Tf 1 0 0 1 45 670 Tm (Total con impuestos:) Tj ET
+BT /F1 10 Tf 1 0 0 1 45 600 Tm (Documento de prueba; no corresponde a una factura real.) Tj ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000000344 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1000
+%%EOF

@@ -1,25 +1,38 @@
-# ⚡ Mi Energía App
+# ⚡ Mi Energía App · v1.14
 
 **Facturas de electricidad, consumo y evolución mensual en una PWA multiplataforma para móviles (iOS y Android) y escritorio.**
 
-Un proyecto personal de automatización que transforma facturas en un panel visual de gasto (€) y consumo (kWh). Esta edición de portfolio contiene datos inventados; no está conectada a ninguna cuenta de Gmail ni incluye facturas o credenciales privadas.
+Proyecto de automatización que transforma facturas eléctricas en un panel visual de gasto (€) y consumo (kWh). La edición pública incluye datos inventados; no está conectada a ninguna cuenta de Gmail ni contiene facturas, credenciales o datos privados del autor.
 
 ## Demostración
 
 ![Panel de gasto con datos ficticios](media/captura-gasto.jpg)
 
+- Gasto acumulado, consumo facturado (kWh), media y última factura.
+- Evolución mensual con filtro anual, barras de igual grosor en ambas métricas y periodo real de facturación debajo: días arriba, meses debajo.
+- Comparativas mensuales e interanuales, desglose de energía, potencia, impuestos, alquiler y otros conceptos, y coste efectivo por kWh.
+- Previsión a partir de tres meses consecutivos disponibles; no es una predicción de la tarifa futura.
+- Lectura local de PDF de texto, reconstrucción de tablas por coordenadas, revisión de datos ambiguos, deduplicación y exportación CSV/JSON.
+- PWA adaptable a móviles y ordenadores; instalable en navegadores compatibles de iOS y Android.
 
-- Panel con gasto acumulado, consumo, media y última factura.
-- Evolución mensual con selector de año y vista en euros o kWh.
-- Importación y lectura de PDF de texto, reconstruyendo tablas por coordenadas.
-- Identificación de duplicados, revisión manual y exportación CSV/JSON.
-- Diseño adaptable a móviles y PC, instalable como aplicación web en navegadores compatibles de iOS y Android.
+En la demo, entra en **Probar PDF** o **Importar mis PDF**. Los documentos se procesan íntegramente en el navegador; utiliza ejemplos ficticios o anonimizados si estás en un dispositivo compartido. El historial de la demo es local y no está cifrado. No se conecta a Gmail ni solicita autorización.
 
-Prueba la interfaz en `docs/` con seis facturas ficticias. En **Probar PDF**, importa el documento sintético `docs/examples/factura-demo.pdf` (esperado: **66,31 €**, **240,50 kWh**). Los datos importados permanecen en el almacenamiento local del navegador. La demo pública no realiza peticiones a Gmail ni solicita autorización.
+## Facturas de distintas comercializadoras
+
+**Las facturas PDF no tienen un formato universal.** Un proveedor puede colocar el consumo en una tabla, otro en una frase y otro en un resumen con etiquetas diferentes. La aplicación no depende de una única plantilla: primero busca campos expresamente etiquetados (importe, kWh y fechas), después reconstruye filas por coordenadas y aplica reglas específicas de tablas cuando procede. El nombre de la compañía puede indicarse al importar y corregirse después.
+
+| PDF ficticio de prueba | Diseño | Importe esperado | Consumo esperado | Periodo |
+|---|---|---:|---:|---|
+| [Factura demo](docs/examples/factura-demo.pdf) | Resumen convencional | 66,31 € | 240,50 kWh | 01–30 nov 2026 |
+| [Formato resumen](docs/examples/factura-demo-resumen.pdf) | Etiquetas alternativas | 57,36 € | 178,25 kWh | 14 feb–15 mar 2026 |
+| [Formato tabla](docs/examples/factura-demo-tabla.pdf) | Columnas y fechas separadas | 73,49 € | 246,80 kWh | 01–31 may 2026 |
+| [Ejemplo ambiguo](docs/examples/factura-demo-revision.pdf) | Dos consumos incompatibles | 44,00 € | Sin confirmar | Sin confirmar |
+
+No se garantiza una lectura correcta de cualquier factura. Los PDF escaneados sin capa de texto, los diseños no contemplados, campos ausentes o discrepancias se marcan para revisión. No se asignan 0 kWh cuando falta información ni se infieren consumos a partir de potencia o medias históricas. Para incorporar un formato nuevo, añade un ejemplo sintético o anonimizado, una regla en `docs/parser-v5.js` y una prueba en `tests/multi-format.test.mjs`: evita publicar PDFs de clientes, direcciones, CUPS, NIF o valores de facturas personales.
 
 ## Ejecutar en local
 
-Requisitos: Node.js 24 LTS (o una versión compatible con `node:sqlite`). No requiere API de IA ni cuenta de Google. PDF.js está fijado a una versión concreta en `package.json`; se copia a `docs/vendor/` durante la preparación, sin almacenar sus binarios en Git.
+Requisitos: Node.js 24 LTS (o una versión compatible con `node:sqlite`). No necesita API de IA ni cuenta de Google. PDF.js está fijado a una versión concreta en el lockfile y se copia a `docs/vendor/` al preparar la app.
 
 ```bash
 npm ci
@@ -28,47 +41,51 @@ npm run dev
 npm test
 ```
 
-Para publicar la demo con GitHub Pages: Settings → Pages → Source → GitHub Actions. Después: Actions → Demo Mi Energía → Run workflow. El workflow incluido instala las dependencias, ejecuta las pruebas y publica solo `docs/`, sin conectar Gmail ni exponer el backend privado.
+Para publicar la demo con GitHub Pages: Settings → Pages → Source → GitHub Actions. Después: Actions → Demo Mi Energía → Run workflow. El workflow instala dependencias, ejecuta las pruebas y publica solo `docs/`. El código privado y sus credenciales **no** se incluyen en el sitio público.
 
 ## Arquitectura
 
 ```mermaid
 flowchart LR
     A[PDF de factura] --> B[PDF.js: texto y coordenadas]
-    B --> C[Extractor de importe, kWh y fechas]
+    B --> C[Extractor multiformato: importe, kWh y fechas]
     C --> D{¿Datos consistentes?}
-    D -->|Sí| E[Historial / deduplicación]
+    D -->|Sí| E[Historial y deduplicación]
     D -->|No| F[Revisión manual]
     F --> E
     E --> G[Panel € y kWh]
     H[Gmail API solo lectura] -. despliegue privado .-> A
     I[OAuth 2.0 y renovación] -. despliegue privado .-> H
+    J[Autenticador TOTP y cifrado] -. despliegue privado .-> E
 ```
-
-### Tecnologías
 
 | Capa | Tecnología |
 |---|---|
 | Interfaz | HTML, CSS, JavaScript ES modules, PWA |
 | Extracción | PDF.js 4.10.38, heurísticas de etiquetas, reconstrucción espacial |
-| Datos | LocalStorage, JSON y CSV |
-| Integración privada | Gmail REST API, OAuth 2.0 Authorization Code + PKCE, refresh tokens |
-| Servidor privado | Worker JavaScript, SQLite/D1, Web Crypto AES-GCM |
-| Calidad | Node.js test runner, simulaciones OAuth, PDFs de prueba ficticios |
+| Demo pública | LocalStorage, JSON y CSV sin cifrar |
+| Integración privada | Gmail REST API, OAuth 2.0 Authorization Code + PKCE, refresh tokens exclusivamente en servidor |
+| Servidor privado | Worker JavaScript, SQLite/D1, Web Crypto AES-GCM, TOTP, sesiones HttpOnly |
+| Calidad | Node.js test runner, simulaciones OAuth, pruebas de seguridad y PDFs ficticios |
 
-## Código de la integración privada
+## Plantilla de despliegue privado (no habilitada en GitHub Pages)
 
-`backend/gmail.mjs` incluye la lógica del servidor para configurar un cliente OAuth, generar una autorización de un solo uso, renovar la credencial y revocar la conexión. El servidor no procesa correos ni almacena PDFs. El token de acceso de corta duración se entrega únicamente al navegador autenticado; el token de renovación se cifra en base de datos. El permiso de Gmail es de **solo lectura del buzón** (`gmail.readonly`); el filtro por remitente exacto se aplica en la app, no modifica el alcance concedido por Google.
+La v1.14 incluye módulos de referencia de Gmail y seguridad en `backend/` y una interfaz para uso privado en `private-client/`. La integración privada añade:
 
-La aplicación pública no activa esa integración. Lee [`backend/README.md`](backend/README.md) antes de utilizarla: exige infraestructura HTTPS privada, autenticación confiable del propietario, un cliente OAuth propio y una clave de cifrado. No es un servicio público de Gmail listo para exponer en Internet.
+- OAuth de Gmail de solo lectura y renovación automática con sesión activa; los tokens se mantienen en el servidor.
+- Filtro por remitente exacto y asunto, verificado de nuevo antes de devolver cada PDF.
+- Segundo factor TOTP, código de recuperación, limitación de intentos, bloqueo automático y revocación de sesiones.
+- Cifrado AES-GCM del historial en el navegador y de las credenciales en la base de datos.
+
+Cada persona debe desplegar su **propia instancia privada**, con su proveedor eléctrico, cliente OAuth, clave de cifrado y una capa de autenticación de servidor fiable. No es un servicio multiusuario ni una API pública lista para producción. La autorización de Google permite lectura del buzón: el filtro de la aplicación no reduce el alcance OAuth. Lee [la guía de integración privada](backend/README.md) antes de usar datos reales.
 
 ## Límites
 
-- Los PDF escaneados sin texto necesitan revisión o una futura extensión OCR.
-- Las facturas pueden requerir reglas adicionales según proveedores. No se asignan 0 kWh cuando falta información.
-- Las gráficas agrupan por fecha de fin de periodo o fecha de factura, no por el consumo horario real.
-- No se realizan consultas con la app cerrada. La renovación automática del despliegue privado depende de que Google no revoque el permiso.
+- La extracción requiere PDF con texto; OCR de imágenes es una ampliación pendiente.
+- Las gráficas agrupan por fecha de fin del periodo facturado o fecha de factura, no por el consumo horario real.
+- No se realizan consultas con la aplicación cerrada. La renovación automática depende de que Google no revoque el permiso.
+- Las exportaciones CSV/JSON no están cifradas y deben guardarse de forma segura.
 
 ## Créditos
 
-PDF.js de Mozilla se incluye con su licencia Apache 2.0 en `docs/vendor/pdfjs/LICENSE`. Las facturas y datos de esta demostración son sintéticos.
+PDF.js de Mozilla se incluye con su licencia Apache 2.0 en `docs/vendor/pdfjs/LICENSE`. Todos los PDF y datos de la demostración son sintéticos.

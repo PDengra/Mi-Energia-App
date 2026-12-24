@@ -13,4 +13,48 @@
 
 .permanent-panel{border-color:#4f9a81}.permanent-panel summary{cursor:pointer;color:var(--green);font-size:14px}.permanent-panel>button{width:100%;margin:6px 0}.permanent-panel code{word-break:break-all}#permanentStatus,#permanentReady{font-size:14px;color:var(--green)}
 
-.portfolio-notice{margin:0 0 16px;padding:12px 14px;border:1px solid #4f9a81;border-radius:12px;background:#183830;color:var(--text);font-size:14px}.portfolio-notice a{white-space:nowrap}
+/* Analysis cards share the existing dark, green theme. */
+.insights-heading{margin-top:22px}.insights-heading h2{font-size:23px}
+#insightMonth{max-width:180px;width:auto;font-size:14px}
+.insight-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.insight-panel{margin:0;border-color:#4f9a81;min-width:0}
+.insight-panel .eyebrow{margin-bottom:4px}
+.insight-panel h3{line-height:1.3}
+.compare-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.compare-cards article{background:#10232b;border:1px solid var(--line);border-radius:11px;padding:12px;min-width:0}
+.compare-cards strong{display:block;font-size:clamp(17px,5vw,25px);font-weight:730;line-height:1.3;margin:5px 0;overflow-wrap:anywhere}
+.compare-cards small{overflow-wrap:anywhere}
+.annual-compare article{background:transparent;padding:5px 0;border:0}
+.delta{display:block;font-size:14px;font-weight:700;line-height:1.4;margin:3px 0}
+.delta.up{color:var(--danger)}.delta.down{color:var(--green)}.delta.neutral{color:var(--muted)}
+.insight-divider{height:1px;background:var(--line);margin:12px 0}
+.breakdown-bars{height:14px;display:flex;overflow:hidden;border-radius:6px;margin:14px 0}
+.breakdown-bars span{min-width:0}
+.detail-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:10px 0;font-size:14px}
+.detail-line span{display:flex;align-items:baseline;gap:7px;min-width:0}
+.detail-line i{width:9px;height:9px;display:inline-block;flex:none;border-radius:3px}
+.detail-line b{text-align:right;white-space:nowrap}
+.detail-total{border-top:1px solid var(--line);padding-top:12px}
+.effective-rate{display:block;font-size:26px;margin:4px 0;color:var(--text)}
+.insight-note{margin-top:10px;line-height:1.4}
+.forecast-cards strong,.forecast-annual{color:var(--green)}
+@media(min-width:700px){.insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.forecast-panel{grid-column:1/-1}.compare-cards strong{font-size:22px}}
+@media(max-width:370px){.insight-panel{padding:12px}.compare-cards article{padding:9px}.compare-cards strong{font-size:18px}}
+@media(max-width:390px){#insightMonth{max-width:155px}.insights-heading h2{font-size:21px}}
+[hidden]{display:none!important}.security-gate{max-width:520px;margin:0 auto;padding:32px 18px;min-height:100vh}.security-gate h2{font-size:25px;margin-bottom:12px}.security-gate .brand{margin-bottom:20px}.security-panel{border-color:#4f9a81}.security-panel .wide-button{width:100%;margin-top:8px}.security-panel summary{cursor:pointer;color:var(--green);margin:14px 0}.secret-display{background:#10232b;padding:12px;color:var(--green);font-size:17px;border-radius:8px;line-height:1.55;user-select:all;word-break:break-all}.security-events{padding-left:20px;color:var(--muted);font-size:13px}.security-events li{margin:8px 0}.header-security{display:flex;align-items:center;gap:4px}.header-security .ghost{padding:3px 6px;font-size:17px;min-width:40px}.auth-error{color:var(--warning)}.security-panel ol{padding-left:20px;color:var(--muted);font-size:14px}
+
+/* Billing dates are a vertical extension only: the bar width, flex-basis,
+   gap and max column width remain unchanged at every viewport. */
+.chart .bar-periods{width:100%;min-width:0;contain:inline-size;flex-shrink:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;color:var(--muted);font-size:12px;line-height:14px}
+.chart .bar-period{display:flex;flex-direction:column;align-items:center;justify-content:center;height:32px;flex-shrink:0;width:100%;min-width:0}
+.chart .bar-period span{display:block;max-width:100%;white-space:nowrap;letter-spacing:-.25px}
+
+/* Match each date's day and abbreviated month in its own column.
+   The dash is overlaid, leaving the full unchanged column width for labels. */
+.chart .bar-period .period-days,.chart .bar-period .period-months{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;width:100%;position:relative;text-align:center;line-height:14px}
+.chart .bar-period .period-days{font-weight:650;color:var(--text);font-size:12px}
+.chart .bar-period .period-days i{position:absolute;left:50%;transform:translateX(-50%);font-style:normal;font-weight:400;color:var(--muted)}
+.chart .bar-period .period-months{font-size:11px;letter-spacing:-.25px}
+.chart .bar-period .period-days span,.chart .bar-period .period-months span{justify-self:center}
+
+.portfolio-notice{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:11px;color:var(--muted);font-size:14px}
