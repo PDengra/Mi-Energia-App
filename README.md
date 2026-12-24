@@ -4,6 +4,18 @@
 
 Proyecto de automatización que transforma facturas eléctricas en un panel visual de gasto (€) y consumo (kWh). La edición pública incluye datos inventados; no está conectada a ninguna cuenta de Gmail ni contiene facturas, credenciales o datos privados del autor.
 
+## Empieza aquí (sin conocimientos de programación)
+
+**[Guía de instalación y uso paso a paso →](GUIA-INSTALACION.md)**
+
+| Modalidad | ¿Para quién? | ¿Qué necesito? |
+|---|---|---|
+| Demo web | Cualquier usuario | Navegador; GitHub Pages debe estar publicado |
+| Demo en tu ordenador | Principiantes | Descargar Node.js y el ZIP, ejecutar dos comandos |
+| Instancia propia con Gmail y seguridad | Usuarios avanzados | Servidor HTTPS privado, identidad validada, base de datos y cliente OAuth propio |
+
+**No es una app de App Store o Google Play.** Es una web instalable (PWA). No necesitas Gmail ni una API de IA para probar los PDF. La demo pública no conecta al correo y no incluye la seguridad de la instancia privada. Si GitHub Pages aún no está activo, puedes usarla en local siguiendo la guía. No compartas ni subas datos privados al repositorio.
+
 ## Demostración
 
 ![Panel de gasto con datos ficticios](media/captura-gasto.jpg)
@@ -32,6 +44,8 @@ No se garantiza una lectura correcta de cualquier factura. Los PDF escaneados si
 
 ## Ejecutar en local
 
+Si es tu primera vez, sigue la [guía paso a paso con instrucciones para Windows, macOS y Linux](GUIA-INSTALACION.md#2-ejecutar-la-demo-en-tu-ordenador-windows-macos-o-linux).
+
 Requisitos: Node.js 24 LTS (o una versión compatible con `node:sqlite`). No necesita API de IA ni cuenta de Google. PDF.js está fijado a una versión concreta en el lockfile y se copia a `docs/vendor/` al preparar la app.
 
 ```bash
@@ -41,7 +55,7 @@ npm run dev
 npm test
 ```
 
-Para publicar la demo con GitHub Pages: Settings → Pages → Source → GitHub Actions. Después: Actions → Demo Mi Energía → Run workflow. El workflow instala dependencias, ejecuta las pruebas y publica solo `docs/`. El código privado y sus credenciales **no** se incluyen en el sitio público.
+Para publicar la demo con GitHub Pages: Settings → Pages → Source → GitHub Actions. Después: Actions → Demo Mi Energía → Run workflow. El workflow instala dependencias, ejecuta las pruebas y publica solo `docs/`. No selecciones «Deploy from a branch»: los archivos de PDF.js se preparan durante la compilación. El código privado y sus credenciales **no** se incluyen en el sitio público.
 
 ## Arquitectura
 

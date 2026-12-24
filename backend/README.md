@@ -2,6 +2,8 @@
 
 Esta carpeta contiene módulos de referencia para una instancia individual. En GitHub Pages se publica **solo** `docs/`, una demo local sin Gmail, autenticador ni credenciales. Para montar tu propia instancia privada tienes que proporcionar un servidor, un gateway de identidad verificable y una base de datos. El código no incluye esos servicios ni credenciales del autor.
 
+> Si no tienes conocimientos de despliegue web y seguridad, comienza con la [guía para principiantes](../GUIA-INSTALACION.md). La plantilla privada es código de referencia: no existe un instalador que configure automáticamente el hosting, el gateway o Google Cloud. Contratar un alojamiento, por sí solo, no habilita Gmail.
+
 ## 1. Preparar la interfaz
 
 ```bash
@@ -29,7 +31,27 @@ Implementa un adaptador de servidor que enrute `/api/security/*`, `/api/gmail/*`
 
 ## 3. Autorizar
 
-En Google Cloud habilita Gmail API y crea el cliente OAuth Web de tu propia cuenta. Registra la redirección exacta `${APP_ORIGIN}/oauth/gmail/callback`; el origen configurado debe coincidir. En la app privada, tras iniciar sesión, configura el autenticador (TOTP) y guarda la clave de recuperación fuera de la aplicación. En Ajustes introduce tu secreto de cliente únicamente en el formulario privado protegido por HTTPS y autoriza el permiso de Gmail de solo lectura. Los secretos se cifran en la base de datos. No publiques los JSON de credenciales.
+### Google Cloud (solo cuando el servidor privado esté funcionando)
+
+1. Abre [Google Cloud Console](https://console.cloud.google.com/) con tu cuenta. Crea un proyecto propio llamado Mi Energía.
+2. Ve a «APIs y servicios → Biblioteca», busca Gmail API y selecciona Habilitar.
+3. Abre «Google Auth Platform». Configura Branding (nombre y contacto de la aplicación), Audience (tipo apropiado de usuario) y Data Access. Si utilizas un proyecto externo en pruebas, añade solo tu propia cuenta a la lista de usuarios de prueba. Configura únicamente el alcance `https://www.googleapis.com/auth/gmail.readonly` para Gmail.
+4. En [Clients](https://console.cloud.google.com/auth/clients), crea un cliente OAuth de tipo Aplicación web. Especifica el origen de tu propia app privada y la URI de redirección exacta `${APP_ORIGIN}/oauth/gmail/callback` (sustituye `APP_ORIGIN` por la dirección HTTPS real, sin barra final). No incluyas una URL del repositorio o de Pages.
+5. Copia el Client ID público en la variable de servidor `GOOGLE_CLIENT_ID` y en `private-client/private-config.js`, configura tu proveedor y vuelve a compilar. El secreto de cliente se configura únicamente por el formulario protegido del paso siguiente. No lo guardes en ese archivo ni en GitHub.
+
+Consulta las guías oficiales de [configuración de credenciales OAuth](https://developers.google.com/workspace/guides/create-credentials) y [OAuth de aplicaciones web de servidor](https://developers.google.com/identity/protocols/oauth2/web-server).
+
+### Dentro de tu instancia privada
+
+1. Abre tu dirección HTTPS e inicia sesión a través del gateway privado que has configurado. No debe permitir entrar a otros usuarios.
+2. Pulsa «Configurar autenticador». Añade la clave al autenticador TOTP de tu elección, guarda la clave de recuperación fuera de la app, confirma que la has guardado e introduce el código generado. Si no puedes guardar la clave de recuperación, no completes la configuración.
+3. En «Ajustes → Gmail sin autorizar cada vez», carga el JSON de credenciales de tu cliente web o introduce el Client Secret en el campo previsto dentro de la app privada y pulsa Guardar secreto de forma segura.
+4. Pulsa «Conectar Gmail automáticamente», elige tu propia cuenta de Google (la misma que el servidor reconoce como propietaria), revisa y autoriza el permiso de lectura.
+5. Confirma que aparece «Conexión automática activa». Prueba a sincronizar y revisa los resultados contra un PDF original. Cierra y vuelve a abrir, desbloquea con el autenticador y comprueba la última sincronización.
+6. Si necesitas desconectar, usa «Eliminar conexión permanente» en Ajustes o revoca el permiso en [tu cuenta de Google](https://myaccount.google.com/connections).
+
+Los secretos se cifran en la base de datos. No publiques los JSON de credenciales. Si Google muestra `redirect_uri_mismatch`, comprueba que la dirección autorizada coincide exactamente con la del servidor y no con el repositorio. Un proyecto externo en estado de pruebas puede emitir permisos de renovación que [caducan tras siete días](https://developers.google.com/identity/protocols/oauth2); sigue las reglas de Google para tu caso de uso y no desactives protecciones para evitarlo.
+
 
 Gmail utiliza Authorization Code + PKCE S256, estado aleatorio de un solo uso, renovación en servidor y filtro de remitente/asunto/PDF. El permiso concedido por Google abarca lectura del buzón; la restricción de remitente se aplica en el servidor, no en Google. El servidor no persiste mensajes ni PDFs. Un token puede caducar o ser revocado. La interfaz intenta sincronizar tras desbloquear al abrir o volver a la app, no en segundo plano.
 
