@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101d26"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Mi Energía</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css"></head>
-<body><section id="securityGate" class="security-gate"><div class="brand"><div class="logo">ϟ</div><div><h1>Mi Energía</h1><p class="muted">Acceso protegido · v1.14</p></div></div>
+<body><section id="securityGate" class="security-gate"><div class="brand"><div class="logo">ϟ</div><div><h1>Mi Energía</h1><p class="muted">Acceso protegido · v1.0</p></div></div>
  <div class="panel security-panel"><p class="eyebrow">SEGURIDAD ADICIONAL</p><h2>Protege tus facturas</h2><p class="muted">Además de tu sesión privada de ChatGPT, la app utiliza un código temporal de un autenticador. Tus datos locales se cifran al desbloquearla.</p>
  <div id="securitySetup" hidden><h3>Configurar por primera vez</h3><p>Utiliza Contraseñas del iPhone (código de verificación), Google Authenticator o Microsoft Authenticator. No compartas la clave ni los códigos.</p><button id="setupSecurity" class="primary wide-button">Configurar autenticador</button></div>
  <div id="securityEnroll" hidden><ol><li>En tu autenticador, añade una cuenta mediante clave manual, basada en tiempo (TOTP).</li><li>Nombre de cuenta: <strong>Mi Energía</strong>. Copia esta clave:</li></ol><code id="totpSecret" class="secret-display"></code><p><strong>Clave de recuperación de un solo uso</strong></p><p class="muted">Guárdala en tu gestor de contraseñas o en un lugar seguro. Si pierdes el autenticador, permite entrar una vez y configurar otro. No se puede recuperar desde la app.</p><code id="recoveryKey" class="secret-display"></code>
@@ -10,7 +10,7 @@
  <p id="securityStatus" role="status">Comprobando seguridad…</p><button id="securityRetry" class="ghost">Volver a comprobar</button><small>La sesión se bloquea después de 15 minutos de inactividad. Al desbloquear, las facturas se actualizan automáticamente si Gmail está conectado.</small></div>
 </section>
 <main id="app" hidden>
-<header><div class="brand"><div class="logo" aria-hidden="true">ϟ</div><div><h1>Mi Energía</h1><p>Tu luz, bajo control · v1.14</p></div></div><div class="header-security"><div id="connection" class="pill">Gmail sin conectar</div><button id="quickLock" class="ghost" aria-label="Bloquear Mi Energía">🔒</button></div></header>
+<header><div class="brand"><div class="logo" aria-hidden="true">ϟ</div><div><h1>Mi Energía</h1><p>Tu luz, bajo control · v1.0</p></div></div><div class="header-security"><div id="connection" class="pill">Gmail sin conectar</div><button id="quickLock" class="ghost" aria-label="Bloquear Mi Energía">🔒</button></div></header>
 <div id="notice" role="status" hidden></div>
 <section id="dashboard" class="screen">
  <div class="section-head"><div><p class="eyebrow">TU FACTURACIÓN</p><h2>Resumen</h2></div><select id="yearFilter" aria-label="Año de facturación"><option value="">Todo</option></select></div>
@@ -28,7 +28,7 @@
   </div>
  </div>
  <div id="reviewBanner" class="review-banner" hidden><span id="reviewText"></span><div class="actions-row"><button data-screen="bills">Revisar</button><button id="retryPending">Reanalizar pendientes</button></div></div>
- <div class="panel actions"><button id="sync" class="primary">Sincronizar Gmail</button><button data-screen="settings" class="secondary">Configurar correo</button><button id="demo" class="ghost">Ver ejemplo ficticio</button><p id="syncStatus" role="status">Solo lectura; tus correos no se modifican.</p><small id="lastSync"></small><small id="buildVersion">Versión 1.14 · periodos de facturación</small></div>
+ <div class="panel actions"><button id="sync" class="primary">Sincronizar Gmail</button><button data-screen="settings" class="secondary">Configurar correo</button><button id="demo" class="ghost">Ver ejemplo ficticio</button><p id="syncStatus" role="status">Solo lectura; tus correos no se modifican.</p><small id="lastSync"></small><small id="buildVersion">Versión 1.0 · periodos de facturación</small></div>
 </section>
 <section id="bills" class="screen" hidden>
  <div class="section-head"><div><p class="eyebrow">HISTÓRICO</p><h2>Facturas</h2></div><button id="addManual" class="small-btn">+ Añadir</button></div>

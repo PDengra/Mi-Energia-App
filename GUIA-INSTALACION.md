@@ -1,4 +1,4 @@
-# Guía de inicio de Mi Energía App v1.14
+# Guía de inicio de Mi Energía App v1.0
 
 Esta guía está pensada para personas que no saben programar. No necesitas instalar una aplicación desde una tienda, ni contratar ChatGPT, ni tener una clave de inteligencia artificial para probar Mi Energía.
 
@@ -127,7 +127,7 @@ Este paso es para el propietario del repositorio o para quien haya creado una co
 3. Ve a **Actions**, activa los workflows si GitHub lo solicita y selecciona **Demo Mi Energía**.
 4. Pulsa **Run workflow**, selecciona la rama `main` y confirma.
 5. Espera al resultado correcto (marca verde). En Settings → Pages encontrarás la dirección web publicada.
-6. Abre esa dirección para verificar que se muestra «Demo pública · v1.14». Ábrela también desde un teléfono y prueba un PDF ficticio.
+6. Abre esa dirección para verificar que se muestra «Demo de portfolio · v1.0» y «Demo pública». Ábrela también desde un teléfono y prueba un PDF ficticio.
 
 Este proceso publica únicamente la demo de la carpeta `docs/`. No subas facturas o credenciales reales, no pongas `dist-private/` en GitHub Pages y nunca publiques el servidor privado allí.
 

@@ -1,4 +1,4 @@
-# ⚡ Mi Energía App · v1.14
+# ⚡ Mi Energía App · v1.0
 
 **Facturas de electricidad, consumo y evolución mensual en una PWA multiplataforma para móviles (iOS y Android) y escritorio.**
 
@@ -84,7 +84,7 @@ flowchart LR
 
 ## Plantilla de despliegue privado (no habilitada en GitHub Pages)
 
-La v1.14 incluye módulos de referencia de Gmail y seguridad en `backend/` y una interfaz para uso privado en `private-client/`. La integración privada añade:
+La versión pública v1.0 incluye módulos de referencia de Gmail y seguridad en `backend/` y una interfaz para uso privado en `private-client/`. La integración privada añade:
 
 - OAuth de Gmail de solo lectura y renovación automática con sesión activa; los tokens se mantienen en el servidor.
 - Filtro por remitente exacto y asunto, verificado de nuevo antes de devolver cada PDF.

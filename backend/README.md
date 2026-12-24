@@ -1,4 +1,4 @@
-# Integración privada de Mi Energía v1.14
+# Integración privada de Mi Energía v1.0
 
 Esta carpeta contiene módulos de referencia para una instancia individual. En GitHub Pages se publica **solo** `docs/`, una demo local sin Gmail, autenticador ni credenciales. Para montar tu propia instancia privada tienes que proporcionar un servidor, un gateway de identidad verificable y una base de datos. El código no incluye esos servicios ni credenciales del autor.
 

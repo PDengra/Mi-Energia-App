@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101d26"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Mi Energía</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=1.14"></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101d26"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Mi Energía</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=1.0"></head>
 <body><main id="app">
-<header><div class="brand"><div class="logo" aria-hidden="true">ϟ</div><div><h1>Mi Energía</h1><p>Demo de portfolio · v1.14</p></div></div><div id="connection" class="pill">Demo pública</div></header>
+<header><div class="brand"><div class="logo" aria-hidden="true">ϟ</div><div><h1>Mi Energía</h1><p>Demo de portfolio · v1.0</p></div></div><div id="connection" class="pill">Demo pública</div></header>
 <div id="notice" role="status" hidden></div><div id="demoInfo" class="portfolio-notice"><strong>Demostración pública</strong> · Datos ficticios al entrar, sin acceso a Gmail. <a href="./examples/factura-demo.pdf" download>PDF de ejemplo</a> · <a href="./examples/factura-demo-resumen.pdf" download>Formato resumen</a> · <a href="./examples/factura-demo-tabla.pdf" download>Formato tabla</a> · <a href="./examples/factura-demo-revision.pdf" download>Ejemplo ambiguo</a>.</div>
 <section id="dashboard" class="screen">
  <div class="section-head"><div><p class="eyebrow">TU FACTURACIÓN</p><h2>Resumen</h2></div><select id="yearFilter" aria-label="Año de facturación"><option value="">Todo</option></select></div>
@@ -19,7 +19,7 @@
   </div>
  </div>
  <div id="reviewBanner" class="review-banner" hidden><span id="reviewText"></span><div class="actions-row"><button data-screen="bills">Revisar</button></div></div>
- <div class="panel actions"><button id="useLocal" class="primary">Importar mis PDF</button><button id="demo" class="ghost">Ver ejemplo ficticio</button><p>Versión 1.14 · lectura local, compatible con distintos formatos de factura.</p></div>
+ <div class="panel actions"><button id="useLocal" class="primary">Importar mis PDF</button><button id="demo" class="ghost">Ver ejemplo ficticio</button><p>Versión 1.0 · lectura local, compatible con distintos formatos de factura.</p></div>
 </section>
 <section id="bills" class="screen" hidden>
  <div class="section-head"><div><p class="eyebrow">HISTÓRICO</p><h2>Facturas</h2></div><button id="addManual" class="small-btn">+ Añadir</button></div>
@@ -35,4 +35,4 @@
 </section>
 <nav class="bottom"><button data-screen="dashboard" class="active"><span aria-hidden="true">▥</span> Resumen</button><button data-screen="bills"><span aria-hidden="true">▤</span> Facturas</button><button data-screen="settings"><span aria-hidden="true">⚙</span> Ajustes</button></nav>
 </main><dialog id="editDialog"><form id="billForm"><div class="section-head"><h2 id="editTitle">Revisar factura</h2><button id="closeEdit" type="button" class="ghost">Cerrar</button></div><p id="editWarnings" class="muted"></p><input id="editId" type="hidden"><label>Compañía<input id="editSupplier"></label><label>Número de factura (opcional)<input id="editNumber"></label><label>Fecha de emisión<input id="editDate" type="date"></label><div class="form-grid"><label>Inicio del periodo<input id="editStart" type="date"></label><label>Fin del periodo<input id="editEnd" type="date"></label></div><div class="form-grid"><label>Importe (€)<input id="editTotal" type="number" step="0.01" inputmode="decimal" required></label><label>Consumo (kWh)<input id="editKwh" type="number" min="0" step="0.01" inputmode="decimal" required></label></div><p id="editError" role="alert"></p><button class="primary" type="submit">Guardar factura confirmada</button></form></dialog>
-<script type="module" src="./app.js?v=1.14"></script></body></html>
+<script type="module" src="./app.js?v=1.0"></script></body></html>

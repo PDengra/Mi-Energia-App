@@ -1,4 +1,4 @@
-const CACHE='mi-energia-portfolio-v114';const ASSETS=['./','./index.html','./style.css','./app.js','./parser-v5.js','./insights-v11.js','./chart-periods-v14.js','./pdf-text-v4.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='mi-energia-portfolio-release-v1.0';const ASSETS=['./','./index.html','./style.css','./app.js','./parser-v5.js','./insights-v11.js','./chart-periods-v14.js','./pdf-text-v4.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mi-energia-portfolio-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const url=new URL(e.request.url);if(e.request.method!=='GET'||url.origin!==location.origin||url.pathname.includes('/chatgpt_connectors')||url.pathname.includes('/auth')||url.pathname.startsWith('/api/gmail/')||url.pathname.startsWith('/oauth/gmail/'))return;
